@@ -1,0 +1,164 @@
+/* =========================================
+   共通デザイン：哲学性格診断（index.html / result.html 両対応）
+   ========================================= */
+
+/* ====== ページ全体の基本設定 ====== */
+body {
+  font-family: "Noto Sans JP", sans-serif; /* 日本語でも読みやすいフォント */
+  background: #f7f8fb;                     /* やわらかい淡灰色の背景 */
+  color: #000;                             /* 文字色を黒に統一 */
+  margin: 0;                               /* ページ全体の余白を削除 */
+}
+
+/* ====== メインコンテンツを囲む白いカード ====== */
+#quizContainer {
+  max-width: 720px;                        /* コンテンツ幅の上限 */
+  margin: 60px auto;                       /* 上下60px・中央寄せ */
+  padding: 40px;                           /* 内側の余白 */
+  background: #fff;                        /* 白背景 */
+  border-radius: 16px;                     /* 角を丸くして柔らかく */
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08); /* カード風の影 */
+  text-align: center;                      /* 文字を中央寄せ */
+}
+
+/* ====== 大見出し（タイトル） ====== */
+h1 {
+  color: #000;                             /* タイトルも黒で統一 */
+  font-weight: 700;                        /* 太字で強調 */
+  margin: 0 0 10px;                        /* 下に少しだけ余白 */
+}
+
+/* ====== 共通テキスト設定（質問文や説明文など） ====== */
+p {
+  line-height: 1.6;                        /* 行間を広くして読みやすく */
+  font-size: 16px;                         /* 標準的な文字サイズ */
+  color: #000;                             /* 本文も黒で統一 */
+}
+
+/* ====== 質問文エリア ====== */
+#questionText {
+  font-size: 18px;                         /* 少し大きめで読みやすい質問文 */
+  line-height: 1.6;
+  margin-bottom: 20px;
+  color: #000;                             /* 質問文も黒で */
+}
+
+/* ====== 選択肢ボタンコンテナ ====== */
+#choicesContainer {
+  margin-top: 16px;                        /* 質問との間に余白を確保 */
+}
+
+/* ====== 選択肢ボタン ====== */
+.choice {
+  display: block;                          /* 横幅いっぱいに表示 */
+  width: 100%;                             /* 親要素に合わせる */
+  text-align: left;                        /* テキストは左寄せ */
+  padding: 12px 14px;                      /* 内側余白 */
+  margin: 10px 0;                          /* 上下の間隔 */
+  border: 1px solid #e5e7eb;               /* 淡いグレーの枠線 */
+  background: #fafafa;                     /* 背景は淡いグレー */
+  border-radius: 8px;                      /* 角を丸く */
+  cursor: pointer;                         /* 手のカーソル */
+  color: #000;                             /* ボタン文字も黒で統一 */
+  transition: background 0.12s ease,
+              border-color 0.12s ease,
+              transform 0.02s ease;        /* アニメーション効果 */
+}
+
+/* ホバー時のスタイル（選択肢にマウスを乗せたとき） */
+.choice:hover {
+  background: #f0f4f8;                     /* 少し明るくして反応を見せる */
+}
+
+/* 選択されたボタン（選択済み状態） */
+.choice.selected {
+  background: #e6f0ff;                     /* 淡い青色で強調 */
+  border-color: #8fb4ff;                   /* 枠線も青系で統一 */
+}
+
+/* ====== ボタン操作エリア（「次へ」や「再診断」など） ====== */
+.controls {
+  margin-top: 22px;                        /* 質問部分との間に余白 */
+  display: flex;                           /* ボタンを横並びに配置 */
+  gap: 12px;                               /* ボタン同士の隙間 */
+  justify-content: flex-end;               /* ★ 右寄せに変更！ */
+}
+
+/* ====== 共通ボタンデザイン ====== */
+button {
+  background: #06213D;                     /* 深いネイビー */
+  color: #fff;                             /* 白文字でコントラスト確保 */
+  border: none;                            /* 枠線なしでフラットに */
+  border-radius: 8px;                      /* 角を丸く */
+  padding: 10px 18px;                      /* 押しやすい余白 */
+  font-size: 15px;                         /* 標準的な文字サイズ */
+  cursor: pointer;                         /* 手のアイコン */
+  transition: background 0.2s ease;        /* なめらかに色が変化 */
+}
+
+/* ボタンにカーソルを乗せたとき */
+button:hover {
+  background: #0a2f5a;                     /* 少し明るい青に変化 */
+}
+
+/* ====== 「次へ」ボタンを無効状態にしたときの表現 ====== */
+#nextBtn:disabled {
+  opacity: 0.6;                            /* 半透明にして無効を示す */
+  cursor: not-allowed;                     /* 禁止マークのカーソル */
+}
+
+/* ====== 結果ページ専用の要素 ====== */
+.name {
+  font-size: 36px;                         /* 人名は大きく表示 */
+  font-weight: 800;                        /* 太字で目立たせる */
+  color: #000;                             /* 黒で統一 */
+  margin: 10px 0 22px;                     /* 周囲との間隔 */
+  letter-spacing: 0.02em;                  /* 文字間を少し広げる */
+}
+
+.title {
+  color: #000;                             /* サブタイトルも黒 */
+  margin: -6px 0 18px;                     /* 名前とのバランスをとる */
+  font-size: 18px;                         /* 見出しより少し小さめ */
+}
+
+.img {
+  width: 100%;                             /* 画面幅に合わせて拡大縮小 */
+  max-width: 420px;                        /* 上限幅（大型ディスプレイ対応） */
+  border-radius: 12px;                     /* 角を丸く */
+  margin: 10px auto 24px;                  /* 上下の間隔と中央寄せ */
+  display: block;                          /* 画像をブロック表示にして中央揃え */
+  box-shadow: 0 4px 12px rgba(0,0,0,.12);  /* 軽い影を付けて浮かせる */
+  object-fit: cover;                       /* 比率を保ってトリミング */
+}
+
+h3 {
+  color: #000;                             /* 小見出しも黒で統一 */
+  margin: 22px 0 10px;                     /* 上下の間隔 */
+  font-size: 18px;                         /* やや大きめで区切りを明確に */
+}
+
+ul {
+  list-style: none;                        /* デフォルトの点を消す */
+  padding: 0;
+  margin: 0;
+  color: #000;                             /* 本のタイトルも黒 */
+}
+
+ul li::before {
+  content: "📖 ";                           /* 本アイコンで項目を表現 */
+}
+
+.match {
+  margin: 6px 0;                           /* 各行の上下間隔 */
+  font-size: 17px;                         /* 読みやすい大きさ */
+  line-height: 1.6;                        /* 行間を少し広めに */
+  text-align: center;                      /* 中央寄せ */
+  color: #000;                             /* 相性の説明文も黒 */
+}
+
+.match .heart {
+  color: #e85a8a;                          /* ピンク色でアクセント */
+  margin-right: 6px;                       /* テキストとの間隔 */
+  font-weight: 700;                        /* 少し太字で強調 */
+}

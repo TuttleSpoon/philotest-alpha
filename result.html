@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>診断結果 | 哲学性格診断</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="quizContainer">
+    <h1>あなたにおすすめの哲学者は...</h1>
+
+    <div id="result"></div>
+
+    <div class="controls">
+      <button onclick="location.href='index.html'">もう一度診断する</button>
+    </div>
+  </div>
+
+  <script>
+    // ===============================
+    // テスト用設定：強制的に哲学者を指定して動作確認したいとき
+    // 例) const FORCE_TOP = "ベルクソン"; にすると常にベルクソンが出る
+    // ===============================
+    const FORCE_TOP = "";
+
+    // ===============================
+    // 【スコアデータを取得する】
+    // index.html 側で localStorage に保存された結果を読み取る
+    // 例）{"ニーチェ":60,"カント":45,"ベルクソン":35,...}
+    // ===============================
+    const scores = JSON.parse(localStorage.getItem("quizScores")) || {}; // ←ここで受け取る！
+    const resultDiv = document.getElementById("result");
+
+    // ===============================
+    // 哲学者プロフィール定義（スコア結果と照合して表示する内容）
+    // ===============================
+    const P = {
+      "ソクラテス・プラトン": {
+        displayName: "ソクラテス・プラトン",
+        title: "対話を重んじる 理想主義者",
+        description: "真理は対話の中にあると信じ、理想の形を追い求めます。",
+        books: ["『国家』", "『饗宴』"],
+        matches: [
+          { name: "アリストテレス", note: "観察と実践のバランサー" },
+          { name: "カント", note: "秩序を愛する建築家" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "アリストテレス": {
+        displayName: "アリストテレス",
+        title: "バランスを重んじる 実践的賢者",
+        description: "理論と実践の両方を重視し、観察から世界を理解します。",
+        books: ["『ニコマコス倫理学』", "『形而上学』"],
+        matches: [
+          { name: "カント", note: "秩序と道徳の系統立て" },
+          { name: "ソクラテス・プラトン", note: "理想と現実の往復" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "デカルト": {
+        displayName: "デカルト",
+        title: "理性を信じる 論理の探究者",
+        description: "一度すべてを疑い、明晰判明な真理を探求します。",
+        books: ["『方法序説』", "『省察』"],
+        matches: [
+          { name: "カント", note: "理性の構造化" },
+          { name: "スピノザ", note: "必然の体系化" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "スピノザ": {
+        displayName: "スピノザ",
+        title: "自然と調和する 静かな思索者",
+        description: "神＝自然の秩序と理性の調和を重んじます。",
+        books: ["『エチカ』"],
+        matches: [
+          { name: "ライプニッツ", note: "調和の調停者" },
+          { name: "アクィナス", note: "理性と信仰の橋渡し" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ライプニッツ": {
+        displayName: "ライプニッツ",
+        title: "調和を信じる 理性の調停者",
+        description: "背後の秩序と必然を感じ取り、統一を見出します。",
+        books: ["『モナドロジー』"],
+        matches: [
+          { name: "スピノザ", note: "秩序の共鳴" },
+          { name: "アクィナス", note: "調和の補強" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "カント": {
+        displayName: "カント",
+        title: "秩序を愛する 思考の建築家",
+        description: "理性と道徳を重んじ、世界のルールを体系化します。",
+        books: ["『純粋理性批判』", "『実践理性批判』"],
+        matches: [
+          { name: "アクィナス", note: "理性と信仰の接続" },
+          { name: "ヘーゲル", note: "歴史的展開との接点" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ヘーゲル": {
+        displayName: "ヘーゲル",
+        title: "弁証法的な 世界の構築者",
+        description: "対立と変化に発展を見出す、歴史の大局観。",
+        books: ["『精神現象学』"],
+        matches: [
+          { name: "カント", note: "秩序と発展の継承" },
+          { name: "アリストテレス", note: "実践知との補完" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "アクィナス": {
+        displayName: "トマス・アクィナス",
+        title: "信仰と理性の架け橋",
+        description: "理性と信仰の調和を目指し、秩序を築きます。",
+        books: ["『神学大全』"],
+        matches: [
+          { name: "カント", note: "道徳の体系化" },
+          { name: "ライプニッツ", note: "秩序・調和の共鳴" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ヒューム": {
+        displayName: "ヒューム",
+        title: "経験を信じる 現実主義者",
+        description: "経験と印象を重視し、理性の限界を認めます。",
+        books: ["『人間本性論』", "『自然宗教の対話』"],
+        matches: [
+          { name: "ベルクソン", note: "直感との接続" },
+          { name: "ギリシア懐疑派", note: "断定しない柔軟性" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ベルクソン": {
+        displayName: "アンリ・ベルクソン",
+        title: "流れを感じる 時間の詩人",
+        description: "論理より直感。時間と生命の流れを大切にします。",
+        books: ["『創造的進化』", "『時間と自由』"],
+        matches: [
+          { name: "ハイデガー", note: "時間と存在の深掘り" },
+          { name: "ニーチェ", note: "生の肯定と創造性" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ヴィトゲンシュタイン": {
+        displayName: "ルートヴィヒ・ヴィトゲンシュタイン",
+        title: "言葉を超えて考える 思索者",
+        description: "言語の限界と日常を往復し、理解そのものを問います。",
+        books: ["『論理哲学論考』", "『哲学探究』"],
+        matches: [
+          { name: "デカルト", note: "明晰判明の補助線" },
+          { name: "ハイデガー", note: "言語と存在の接点" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "サルトル": {
+        displayName: "ジャン＝ポール・サルトル",
+        title: "自分で選び取る 実存の探求者",
+        description: "自由と責任。“いまここ”を選び続ける生。",
+        books: ["『存在と無』", "『嘔吐』"],
+        matches: [
+          { name: "ニーチェ", note: "自由のラディカルな肯定" },
+          { name: "ベルクソン", note: "感性と時間の共鳴" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ハイデガー": {
+        displayName: "マルティン・ハイデガー",
+        title: "存在を問う 思索的探求者",
+        description: "“生きるとは何か”を静かに深く問う姿勢。",
+        books: ["『存在と時間』", "『技術への問い』"],
+        matches: [
+          { name: "ベルクソン", note: "時間と存在の連関" },
+          { name: "ソクラテス・プラトン", note: "対話的探究との相性" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ニーチェ": {
+        displayName: "フリードリヒ・ニーチェ",
+        title: "自由を愛する 創造的反逆者",
+        description: "価値を問う、生命力と創造性の哲学。",
+        books: ["『ツァラトゥストラはこう語った』", "『善悪の彼岸』"],
+        matches: [
+          { name: "サルトル", note: "自由の実存と接続" },
+          { name: "ベルクソン", note: "直感×創造の共振" }
+        ],
+        image: "images/animal_inu.png"
+      },
+      "ギリシア懐疑派": {
+        displayName: "ピュロン（ギリシア懐疑派）",
+        title: "確信を持たない 柔軟な懐疑者",
+        description: "断定を保留し、曖昧さに開かれ続けます。",
+        books: ["『ピュロン派概要』"],
+        matches: [
+          { name: "ヒューム", note: "経験重視との相補" },
+          { name: "ベルクソン", note: "直感の余地を残す" }
+        ],
+        image: "images/animal_inu.png"
+      }
+    };
+
+    // ===============================
+    // 結果を決定
+    // ===============================
+    function pickTopName() {
+      // FORCE_TOP が指定されていれば強制的にその哲学者を選ぶ（テスト用）
+      if (FORCE_TOP && P[FORCE_TOP]) return FORCE_TOP;
+
+      // スコアデータがない場合（例：直接アクセスなど）は null を返す
+      if (!Object.keys(scores).length) return null;
+
+      // ここで「点数順に並べ替え」＆「一番大きいスコアを持つ哲学者を取得」
+      // Object.entries(scores) → [["ニーチェ",60],["カント",45],...]
+      // sort((a,b)=>b[1]-a[1])  → 点数が大きい順に並べる
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+      // sorted[0][0] → もっともスコアが高い哲学者名
+      return sorted[0][0] || null;
+    }
+
+    // 上で取得した結果を topKey に入れる
+    const topKey = pickTopName();
+
+    // ===============================
+    // HTMLに結果を描画
+    // ===============================
+    if (!topKey) {
+      // スコアがなかった場合（例：リロード時）
+      resultDiv.innerHTML = "<p>診断データが見つかりません。最初からやり直してください。</p>";
+    } else {
+      const prof = P[topKey];
+      if (!prof) {
+        resultDiv.innerHTML = `<p>診断結果「${topKey}」に対応するデータがありません。</p>`;
+      } else {
+        // 一番スコアの高い哲学者の情報をHTMLに挿入
+        resultDiv.innerHTML = `
+          <div class="name">${prof.displayName}</div>
+          <div class="title">${prof.title}</div>
+          <img class="img" src="${prof.image}" alt="${prof.displayName}" />
+          <h3>この哲学者の考え方</h3>
+          <p>${prof.description}</p>
+          <h3>おすすめの本</h3>
+          <ul>${prof.books.map(b => `<li>${b}</li>`).join("")}</ul>
+          <h3>相性の良い哲学者</h3>
+          ${prof.matches.map(m => `<div class="match"><span class="heart">💖</span>${m.name}（${m.note}）</div>`).join("")}
+        `;
+      }
+    }
+
+  </script>
+</body>
+</html>
